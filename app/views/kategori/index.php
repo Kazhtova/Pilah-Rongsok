@@ -40,14 +40,39 @@
         </header>
 
         <div class="container" style="max-width: 100%; padding: 0 1rem;">
-            <div class="page-header">
+
+            <div class="page-header"
+                style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 2rem;">
                 <div>
                     <h2 class="title">Daftar Kategori</h2>
-                    <p class="subtitle">Kelola kategori produk dan konten Anda</p>
+                    <p class="subtitle">Kelola dan pantau semua dokumentasi Anda</p>
                 </div>
-                <a href="index.php?act=kategori-tambah" class="btn btn-primary">
-                    <i data-lucide="plus"></i> Tambah Kategori
-                </a>
+
+                <div class="header-controls" style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+
+                    <form action="index.php" method="GET" style="margin: 0; display: flex; gap: 0.5rem;">
+                        <input type="hidden" name="act" value="kategori">
+
+                        <div class="search-wrapper" style="position: relative; min-width: 260px;">
+                            <i data-lucide="search"
+                                style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted, #94a3b8); width: 18px; height: 18px; pointer-events: none;"></i>
+
+                            <input type="text" name="search" class="search-input"
+                                placeholder="Nama Kategori Atau Pembuat..."
+                                value="<?= isset($_GET['search']) ? htmlspecialchars($_GET['search']) : '' ?>"
+                                style="width: 100%; padding: 10px 15px 10px 38px; background-color: rgba(30, 41, 59, 0.5); border: 1px solid var(--border, rgba(255, 255, 255, 0.08)); border-radius: 10px; color: var(--text-main, #f8fafc); font-family: 'Inter', sans-serif; font-size: 0.9rem;">
+                        </div>
+
+                        <button type="submit"
+                            style="background-color: var(--primary, #10b981); color: white; border: none; padding: 10px 20px; border-radius: 10px; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.2);">
+                            Cari
+                        </button>
+                    </form>
+
+                    <a href="index.php?act=kategori-tambah" class="btn btn-primary">
+                        <i data-lucide="plus"></i> Tambah Kategori
+                    </a>
+                </div>
             </div>
 
             <?php if (isset($_SESSION['success_msg'])) : ?>
