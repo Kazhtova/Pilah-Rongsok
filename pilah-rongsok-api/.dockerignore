@@ -1,0 +1,48 @@
+# VCS / editor
+.git
+.gitignore
+.gitattributes
+.github
+.idea
+.vscode
+.nova
+.zed
+.codex
+.cursor
+
+# Secrets - must be provided by Render at runtime
+.env
+.env.*
+storage/app/firebase/firebase-credentials.json
+auth.json
+
+# Dependencies rebuilt inside the image
+vendor
+node_modules
+public/build
+public/hot
+
+# Local/runtime artifacts
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/public/*
+storage/pail/*
+bootstrap/cache/*.php
+.phpunit.result.cache
+.phpunit.cache
+*.log
+.DS_Store
+Thumbs.db
+
+# Not needed in the image
+tests
+phpunit.xml
+docs
+README.md
+AGENTS.md
+CLAUDE.md
+Dockerfile
+.dockerignore
+docker-compose*.yml

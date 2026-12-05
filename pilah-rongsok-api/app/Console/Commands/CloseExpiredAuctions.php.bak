@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Console\Commands;
+
+use App\Enums\OrderStatus;
+use App\Enums\OrderType;
+use App\Models\Order;
+use App\Services\AuctionSettlementService;
+use Exception;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
+
+class CloseExpiredAuctions extends Command
+{
+    /**
+     * Nama dan signature perintah Artisan.
+     */
+    protected $signature = 'auctions:close-expired';
+
+    /**
+     * Deskripsi perintah.
+     */
+    protected $description = 'Menutup seluruh lelang aktif yang telah melewati batas waktu (auction_ends_at) dan menetapkan pemenang.';
+
+    public function handle(AuctionSettlementService $settlementService): int
+    {
+        // Ambil daftar ID lelang yang masih bidding_active namun waktunya sudah lewat
+        $expiredAuctionIds = Order::where('order_type', OrderType::LELANG->value)
+            ->where('status', OrderStatus::BIDDING_ACTIVE->value)
+            ->where('auction_ends_at', '<=', now())
+            ->pluck('id');
+
+        if ($expiredAuctionIds->isEmpty()) {
+            $this->info('Tidak ada lelang kedaluwarsa saat ini.');
+            return self::SUCCESS;
+        }
+
+        $wonCount = 0;
+        $canceledCount = 0;
+
+        foreach ($expiredAuctionIds as $auctionId) {
+            try {
+                $result = $settlementService->closeSingleAuction((int) $auctionId, null);
+
+                if ($result['won']) {
+                    $wonCount++;
+                    $this->line("Lelang #{$auctionId} ditutup -> Pemenang ID: {$result['order']->taker_id} (Rp {$result['order']->total_price})");
+                } else {
+                    $canceledCount++;
+                    $this->line("Lelang #{$auctionId} ditutup -> Dibatalkan otomatis (0 penawar).");
+                }
+            } catch (Exception $e) {
+                // Jika lelang baru saja ditutup bersamaan oleh user (race condition), cukup catat log dan lanjut
+                Log::warning("Skip penutupan otomatis lelang #{$auctionId}: " . $e->getMessage());
+            }
+        }
+
+        $this->info("Selesai memproses {$expiredAuctionIds->count()} lelang ({$wonCount} ada pemenang, {$canceledCount} tanpa penawar).");
+
+        return self::SUCCESS;
+    }
+}
